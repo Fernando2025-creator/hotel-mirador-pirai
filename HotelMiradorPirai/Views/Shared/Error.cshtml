@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "Error";
+}
+
+<section class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 8v5"></path>
+            <path d="M12 16.5h.01"></path>
+        </svg>
+    </div>
+    <h1>Ocurrió un problema</h1>
+    <p>No pudimos completar la operación. Vuelve al listado e inténtalo nuevamente.</p>
+    <a class="btn btn-primary" asp-controller="Reservas" asp-action="Index">Volver al listado</a>
+    @if (ViewData["RequestId"] is not null)
+    {
+        <p class="request-id">Referencia: <code>@ViewData["RequestId"]</code></p>
+    }
+</section>

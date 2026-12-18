@@ -1,0 +1,39 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e3b3a" />
+    <title>@ViewData["Title"] · Hotel Mirador del Piraí</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+</head>
+<body>
+    <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" asp-controller="Reservas" asp-action="Index" aria-label="Hotel Mirador del Piraí, ir al listado de reservas">
+                <span class="brand-mark" aria-hidden="true">M</span>
+                <span class="brand-text">
+                    <span class="brand-name">Hotel Mirador del Piraí</span>
+                    <span class="brand-sub">Reserva de habitaciones</span>
+                </span>
+            </a>
+        </div>
+    </header>
+
+    <main id="contenido" class="container page">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>&copy; 2026 Hotel Mirador del Piraí</span>
+            <span>Los datos de las reservas se guardan en memoria durante la ejecución.</span>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

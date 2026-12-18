@@ -1,0 +1,235 @@
+@model ListadoReservasViewModel
+@{
+    ViewData["Title"] = "Reservas";
+}
+
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Panel de reservas</p>
+        <h1>Reservas registradas</h1>
+        <p class="lead">Consulta las estadías del hotel y registra nuevas reservas para tus huéspedes.</p>
+    </div>
+    <a class="btn btn-primary btn-lg btn-block-mobile" asp-controller="Reservas" asp-action="Crear">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false">
+            <path d="M12 5v14M5 12h14"></path>
+        </svg>
+        Nueva reserva
+    </a>
+</section>
+
+@if (TempData["Mensaje"] is string mensaje)
+{
+    <div class="alert alert-success" role="status">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="m8.5 12.5 2.3 2.3 4.7-5"></path>
+        </svg>
+        <span>@mensaje</span>
+    </div>
+}
+
+<section class="panel filter-panel" aria-label="Filtro del listado de reservas">
+    <form class="filter-form" method="get" asp-controller="Reservas" asp-action="Index">
+        <div class="filter-field">
+            <label for="tipoHabitacion">Tipo de habitación</label>
+            <select id="tipoHabitacion" name="tipoHabitacion" class="form-control">
+                <option value="">Todas las habitaciones</option>
+                @foreach (var tipo in Model.TiposHabitacion)
+                {
+                    <option value="@tipo.Codigo" selected="@(Model.TipoSeleccionado == tipo.Codigo ? "selected" : null)">@tipo.Nombre (@tipo.CapacidadTexto)</option>
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-secondary">Aplicar filtro</button>
+            @if (Model.HayFiltro)
+            {
+                <a class="btn btn-ghost" asp-controller="Reservas" asp-action="Index">Limpiar</a>
+            }
+        </div>
+    </form>
+    <p class="result-count" aria-live="polite">
+        Mostrando <strong>@Model.Reservas.Count</strong> de <strong>@Model.CantidadTotal</strong>
+        @(Model.CantidadTotal == 1 ? "reserva" : "reservas")
+    </p>
+</section>
+
+@if (Model.Reservas.Count == 0)
+{
+    <div class="empty-state">
+        <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"></path>
+                <path d="M5 10V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"></path>
+                <path d="M3 18h18M7 10v0M17 10v0"></path>
+            </svg>
+        </div>
+        @if (Model.HayFiltro)
+        {
+            <h2>No hay reservas de tipo @Model.TipoSeleccionadoNombre</h2>
+            <p>Prueba con otro tipo de habitación o vuelve a ver todas las reservas registradas.</p>
+            <a class="btn btn-secondary btn-block-mobile" asp-controller="Reservas" asp-action="Index">Ver todas las reservas</a>
+        }
+        else
+        {
+            <h2>Aún no hay reservas registradas</h2>
+            <p>Cuando registres la primera reserva aparecerá aquí con sus noches y el total a pagar.</p>
+            <a class="btn btn-primary btn-block-mobile" asp-controller="Reservas" asp-action="Crear">Registrar primera reserva</a>
+        }
+    </div>
+}
+else
+{
+    <div class="table-wrap reservas-table-wrap">
+        <table class="reservas-table">
+            <caption class="visually-hidden">Listado de reservas registradas, ordenado de la más reciente a la más antigua</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Huésped</th>
+                    <th scope="col">Habitación</th>
+                    <th scope="col">Entrada</th>
+                    <th scope="col">Salida</th>
+                    <th scope="col" class="text-end">Noches</th>
+                    <th scope="col" class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reserva in Model.Reservas)
+                {
+                    <tr class="@(reserva.EntraHoy ? "is-today" : null)">
+                        <td>
+                            <div class="guest-cell">
+                                <span class="avatar" aria-hidden="true">@reserva.Iniciales</span>
+                                <div class="guest-info">
+                                    <span class="guest-name">@reserva.Huesped</span>
+                                    <span class="guest-doc">@reserva.DocumentoNombre · @reserva.NumeroDocumento</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="room-tag room-@(reserva.TipoHabitacion?.ToLowerInvariant())">@reserva.HabitacionNombre</span>
+                        </td>
+                        <td>
+                            <div class="date-cell">
+                                <span>@reserva.FechaEntradaTexto</span>
+                                @if (reserva.EntraHoy)
+                                {
+                                    <span class="badge-today">
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                            <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                            <path d="M16 3v4M8 3v4M3 11h18"></path>
+                                        </svg>
+                                        Entra hoy
+                                    </span>
+                                }
+                            </div>
+                        </td>
+                        <td>@reserva.FechaSalidaTexto</td>
+                        <td class="text-end">@reserva.Noches</td>
+                        <td class="text-end total-cell">@reserva.TotalTexto</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                @if (Model.HayFiltro)
+                {
+                    <tr>
+                        <td colspan="5">
+                            <span>Total filtrado (@Model.TipoSeleccionadoNombre)</span>
+                            <span class="tfoot-note">@Model.Reservas.Count @(Model.Reservas.Count == 1 ? "reserva" : "reservas")</span>
+                        </td>
+                        <td class="text-end total-value">@Model.TotalMostradoTexto</td>
+                    </tr>
+                    <tr class="tfoot-general">
+                        <td colspan="5">Total general (todas las reservas)</td>
+                        <td class="text-end total-value">@Model.TotalGeneralTexto</td>
+                    </tr>
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="5">
+                            <span>Total general</span>
+                            <span class="tfoot-note">@Model.Reservas.Count @(Model.Reservas.Count == 1 ? "reserva" : "reservas")</span>
+                        </td>
+                        <td class="text-end total-value">@Model.TotalMostradoTexto</td>
+                    </tr>
+                }
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="reservas-cards">
+        @foreach (var reserva in Model.Reservas)
+        {
+            <article class="reserva-card @(reserva.EntraHoy ? "is-today" : "")">
+                <header class="reserva-card-head">
+                    <div class="guest-cell">
+                        <span class="avatar" aria-hidden="true">@reserva.Iniciales</span>
+                        <div class="guest-info">
+                            <h2 class="guest-name">@reserva.Huesped</h2>
+                            <span class="guest-doc">@reserva.DocumentoNombre · @reserva.NumeroDocumento</span>
+                        </div>
+                    </div>
+                    @if (reserva.EntraHoy)
+                    {
+                        <span class="badge-today">
+                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                                <path d="M16 3v4M8 3v4M3 11h18"></path>
+                            </svg>
+                            Entra hoy
+                        </span>
+                    }
+                </header>
+
+                <dl class="reserva-datos">
+                    <div>
+                        <dt>Habitación</dt>
+                        <dd><span class="room-tag room-@(reserva.TipoHabitacion?.ToLowerInvariant())">@reserva.HabitacionNombre</span></dd>
+                    </div>
+                    <div>
+                        <dt>Noches</dt>
+                        <dd>@reserva.Noches</dd>
+                    </div>
+                    <div>
+                        <dt>Entrada</dt>
+                        <dd>@reserva.FechaEntradaTexto</dd>
+                    </div>
+                    <div>
+                        <dt>Salida</dt>
+                        <dd>@reserva.FechaSalidaTexto</dd>
+                    </div>
+                </dl>
+
+                <footer class="reserva-card-foot">
+                    <span>Total</span>
+                    <strong>@reserva.TotalTexto</strong>
+                </footer>
+            </article>
+        }
+    </div>
+
+    <div class="list-footer-mobile">
+        @if (Model.HayFiltro)
+        {
+            <div class="summary-row">
+                <span>Total filtrado (@Model.TipoSeleccionadoNombre)</span>
+                <strong>@Model.TotalMostradoTexto</strong>
+            </div>
+            <div class="summary-row summary-row-general">
+                <span>Total general</span>
+                <strong>@Model.TotalGeneralTexto</strong>
+            </div>
+            <p class="summary-note">@Model.Reservas.Count de @Model.CantidadTotal reservas</p>
+        }
+        else
+        {
+            <div class="summary-row">
+                <span>Total general</span>
+                <strong>@Model.TotalMostradoTexto</strong>
+            </div>
+            <p class="summary-note">@Model.Reservas.Count @(Model.Reservas.Count == 1 ? "reserva" : "reservas")</p>
+        }
+    </div>
+}

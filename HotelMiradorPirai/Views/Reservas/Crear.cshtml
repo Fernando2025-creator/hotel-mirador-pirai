@@ -1,0 +1,153 @@
+@model Reserva
+@{
+    ViewData["Title"] = "Nueva reserva";
+    var fechaMinima = DateTime.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+<div class="form-page">
+    <a class="back-link" asp-controller="Reservas" asp-action="Index">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M19 12H5M11 18l-6-6 6-6"></path>
+        </svg>
+        Volver al listado
+    </a>
+
+    <section class="page-head page-head--form">
+        <div>
+            <p class="eyebrow">Nueva reserva</p>
+            <h1>Registrar reserva</h1>
+            <p class="lead">
+                Completa los datos del huésped y de la estadía. Los campos marcados con
+                <span class="required">*</span> son obligatorios.
+            </p>
+        </div>
+    </section>
+
+    <div class="form-card">
+        <form asp-controller="Reservas" asp-action="Crear" method="post" id="reservaForm" novalidate>
+            <div id="formStatus" class="alert alert-error" role="alert" hidden="@(ViewData.ModelState.IsValid ? "hidden" : null)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v5M12 16.5h.01"></path>
+                </svg>
+                <span>Hay errores en el formulario. Revisa los mensajes junto a cada campo.</span>
+            </div>
+
+            <fieldset class="form-section">
+                <legend>Datos del huésped</legend>
+                <p class="section-help">Sirven para identificar a la persona que se hospeda y enviarle la confirmación.</p>
+
+                <div class="field">
+                    <label asp-for="Huesped">Huésped <span class="required" aria-hidden="true">*</span></label>
+                    <input asp-for="Huesped" class="form-control" autocomplete="name" placeholder="Ej.: María Fernanda Quispe" aria-describedby="Huesped-help Huesped-error" />
+                    <p class="field-help" id="Huesped-help">Nombre y apellido, entre 3 y 60 caracteres.</p>
+                    <span asp-validation-for="Huesped" class="field-error" id="Huesped-error" aria-live="polite"></span>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label asp-for="TipoDocumento">Tipo de documento <span class="required" aria-hidden="true">*</span></label>
+                        <select asp-for="TipoDocumento" class="form-control" aria-describedby="TipoDocumento-error">
+                            <option value="">Selecciona una opción</option>
+                            <option value="Cedula">Cédula</option>
+                            <option value="Pasaporte">Pasaporte</option>
+                        </select>
+                        <span asp-validation-for="TipoDocumento" class="field-error" id="TipoDocumento-error" aria-live="polite"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="NumeroDocumento">Número de documento <span class="required" aria-hidden="true">*</span></label>
+                        <input asp-for="NumeroDocumento" class="form-control" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ej.: 12345678" aria-describedby="NumeroDocumento-help NumeroDocumento-error" />
+                        <p class="field-help" id="NumeroDocumento-help">Ej.: 12345678 para Cédula o AB1234567 para Pasaporte.</p>
+                        <span asp-validation-for="NumeroDocumento" class="field-error" id="NumeroDocumento-error" aria-live="polite"></span>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label asp-for="Correo">Correo electrónico <span class="required" aria-hidden="true">*</span></label>
+                    <input asp-for="Correo" class="form-control" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="Ej.: nombre@correo.com" aria-describedby="Correo-help Correo-error" />
+                    <p class="field-help" id="Correo-help">Aquí enviaremos la confirmación de la reserva.</p>
+                    <span asp-validation-for="Correo" class="field-error" id="Correo-error" aria-live="polite"></span>
+                </div>
+            </fieldset>
+
+            <hr class="form-divider" />
+
+            <fieldset class="form-section">
+                <legend>Datos de la estadía</legend>
+                <p class="section-help">El precio y la capacidad se calculan según el tipo de habitación.</p>
+
+                <div class="field-row field-row--room">
+                    <div class="field">
+                        <label asp-for="TipoHabitacion">Tipo de habitación <span class="required" aria-hidden="true">*</span></label>
+                        <select asp-for="TipoHabitacion" class="form-control" aria-describedby="TipoHabitacion-help TipoHabitacion-error" data-room-select>
+                            <option value="">Selecciona una habitación</option>
+                            @foreach (var habitacion in HabitacionCatalogo.Todas)
+                            {
+                                <option value="@habitacion.Codigo"
+                                        data-capacidad="@habitacion.Capacidad"
+                                        data-precio="@(habitacion.PrecioPorNoche.ToString("0", CultureInfo.InvariantCulture))"
+                                        data-descripcion="@habitacion.DescripcionTexto">
+                                    @habitacion.OpcionTexto
+                                </option>
+                            }
+                        </select>
+                        <p class="field-help" id="TipoHabitacion-help" data-room-help>Elige una habitación para ver su capacidad y precio por noche.</p>
+                        <span asp-validation-for="TipoHabitacion" class="field-error" id="TipoHabitacion-error" aria-live="polite"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="CantidadPersonas">Cantidad de personas <span class="required" aria-hidden="true">*</span></label>
+                        <input asp-for="CantidadPersonas" class="form-control" type="number" inputmode="numeric" min="1" max="5" step="1" placeholder="Ej.: 2" aria-describedby="CantidadPersonas-help CantidadPersonas-error" />
+                        <p class="field-help" id="CantidadPersonas-help">Entre 1 y 5 personas, según la capacidad de la habitación.</p>
+                        <span asp-validation-for="CantidadPersonas" class="field-error" id="CantidadPersonas-error" aria-live="polite"></span>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label asp-for="FechaEntrada">Fecha de entrada <span class="required" aria-hidden="true">*</span></label>
+                        <input asp-for="FechaEntrada" class="form-control" type="date" min="@fechaMinima" aria-describedby="FechaEntrada-help FechaEntrada-error" />
+                        <p class="field-help" id="FechaEntrada-help">Desde hoy en adelante.</p>
+                        <span asp-validation-for="FechaEntrada" class="field-error" id="FechaEntrada-error" aria-live="polite"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="FechaSalida">Fecha de salida <span class="required" aria-hidden="true">*</span></label>
+                        <input asp-for="FechaSalida" class="form-control" type="date" min="@fechaMinima" aria-describedby="FechaSalida-help FechaSalida-error" />
+                        <p class="field-help" id="FechaSalida-help">Posterior a la entrada. Máximo 30 noches.</p>
+                        <span asp-validation-for="FechaSalida" class="field-error" id="FechaSalida-error" aria-live="polite"></span>
+                    </div>
+                </div>
+
+                <div class="stay-summary" id="staySummary" hidden>
+                    <div class="stay-summary-item">
+                        <span class="stay-label">Noches</span>
+                        <strong class="stay-value" data-noches>—</strong>
+                    </div>
+                    <div class="stay-summary-item">
+                        <span class="stay-label">Total estimado</span>
+                        <strong class="stay-value" data-total>—</strong>
+                        <span class="stay-detail" data-detalle></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="m5 12.5 4.2 4.2L19 7"></path>
+                    </svg>
+                    Guardar reserva
+                </button>
+                <a class="btn btn-secondary btn-lg" asp-controller="Reservas" asp-action="Index">Volver al listado</a>
+            </div>
+
+            <p class="form-footnote"><span class="required" aria-hidden="true">*</span> Campos obligatorios</p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/reserva-form.js" asp-append-version="true"></script>
+}
